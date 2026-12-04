@@ -30,6 +30,35 @@ final class WidgetPanel: NSPanel {
         onScroll?(event.scrollingDeltaY)
     }
 
+    /// Where the current left-button press started, until it either turns into a drag or ends.
+    private var pressLocation: NSPoint?
+
+    /// Moves the window when the mouse is dragged anywhere on it.
+    ///
+    /// `isMovableByWindowBackground` alone stopped working on macOS 27: the SwiftUI content claims every press (it
+    /// has tap gestures and a full content shape), so AppKit never treats any of it as background. Handing a drag
+    /// to the window server ourselves works on every version. A press that does not move still reaches the content,
+    /// so clicks, double-clicks and the context menu behave as before. Edge resizing runs its own tracking loop, so
+    /// it never gets here.
+    override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown:
+            pressLocation = event.locationInWindow
+        case .leftMouseDragged:
+            if let start = pressLocation,
+               hypot(event.locationInWindow.x - start.x, event.locationInWindow.y - start.y) >= 3 {
+                pressLocation = nil
+                performDrag(with: event)
+                return
+            }
+        case .leftMouseUp:
+            pressLocation = nil
+        default:
+            break
+        }
+        super.sendEvent(event)
+    }
+
     // A key window receives mouse-moved events, which the graph's hover readout needs.
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
