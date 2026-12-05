@@ -24,6 +24,24 @@ public static class TrendExtensions
     };
 }
 
+/// <summary>How long ago a reading was taken, as the widget says it.</summary>
+public static class ReadingAge
+{
+    /// <summary>
+    /// "just now" under a minute, then whole minutes, whole hours from one hour and whole days from one day:
+    /// "12 min ago", "3 hours ago", "2 days ago". Always rounded down, so it never claims more time than has passed.
+    /// </summary>
+    public static string Describe(TimeSpan age)
+    {
+        if (age.TotalMinutes < 1) return "just now";
+        if (age.TotalHours < 1) return $"{(int)age.TotalMinutes} min ago";
+        if (age.TotalDays < 1) return Plural((int)age.TotalHours, "hour") + " ago";
+        return Plural((int)age.TotalDays, "day") + " ago";
+    }
+
+    private static string Plural(int count, string unit) => count == 1 ? $"1 {unit}" : $"{count} {unit}s";
+}
+
 public enum GlucoseUnit
 {
     MgPerDl,
