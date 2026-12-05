@@ -48,11 +48,11 @@ Everything you need to install and use the widget. No programming knowledge requ
 
 ## What it does
 
-<img src="docs/images/widget-compact.png" alt="The compact view: only the value, arrow, unit and time of the last reading" width="260" align="right">
+<img src="docs/images/widget-compact.png" alt="The compact view: only the value, arrow and time of the last reading" width="260" align="right">
 
 - Borderless corner widget that can stay on top of your windows (your choice): current value, trend arrow and a smooth graph with the 70-180 mg/dL band and a 100 reference line.
 - Hover the graph for the value and time of any reading.
-- The graph can be hidden. The value, arrow, unit and last-update time then scale up to fill the widget, whatever size you
+- The graph can be hidden. The value, arrow and last-update time then scale up to fill the widget, whatever size you
   make it. Each mode remembers its own size, so turning the graph back on restores the earlier layout.
 - 3, 6 or 12 hour range, mg/dL or mmol/L, and a light, dark, transparent (no card, just the value and graph) or follow-the-system theme.
 - The transparent look draws only the value and graph over your wallpaper, with no card behind them:
@@ -61,7 +61,7 @@ Everything you need to install and use the widget. No programming knowledge requ
 
 - A tray icon (Windows) or menu bar item (Mac) showing the current value on a coloured tile.
 - Optional low and high [alerts](#alerts) with your own limits: a system notification, a sound and a coloured widget border, with reminders and snooze.
-- Shows when your sensor is due to end: hover the unit and age text, or open the menu. It is an estimate: 14 days after the
+- Shows when your sensor is due to end: hover the age text, or open the menu. It is an estimate: 14 days after the
   sensor was started, or 15 if you choose that under **Menu > Sensor duration** (the Libre 2 Plus and Libre 3 Plus last 15). You
   can also get alerts as it gets close (on by default; see the **Sensor** tab under [Alerts](#alerts)).
 - An optional [insulin reminder](#insulin-reminder): a reminder at your usual time, and a small syringe on the widget that you tap once the dose is administered, so you can check later whether you already did.
@@ -165,7 +165,7 @@ flag the single-file build.
 | Change the time range | Mouse wheel over the widget, or the menu |
 | Hide or show the graph | Menu > Show graph (untick it for a compact widget with just the value) |
 | See a reading's value and time | Hover the graph |
-| See when the sensor ends | Hover the unit and age text, or open the menu |
+| See when the sensor ends | Hover the age text, or open the menu |
 | Set how long your sensor lasts | Menu > Sensor duration (14 or 15 days) |
 | Refresh now | Double-click the value. The widget updates by itself every minute, so a refresh is only needed now and then; repeated clicks are ignored so the service is not overloaded |
 | Open the menu | Right-click the widget |

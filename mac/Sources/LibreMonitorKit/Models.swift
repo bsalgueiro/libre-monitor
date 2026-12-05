@@ -23,6 +23,20 @@ public enum Trend: Int, Sendable, Equatable {
     }
 }
 
+/// How long ago a reading was taken, as the widget says it.
+public enum ReadingAge {
+    /// "just now" under a minute, then whole minutes, whole hours from one hour and whole days from one day:
+    /// "12 min ago", "3 hours ago", "2 days ago". Always rounded down, so it never claims more time than has passed.
+    public static func describe(_ age: TimeInterval) -> String {
+        if age < 60 { return "just now" }
+        if age < 3600 { return "\(Int(age / 60)) min ago" }
+        if age < 86400 { return plural(Int(age / 3600), "hour") + " ago" }
+        return plural(Int(age / 86400), "day") + " ago"
+    }
+
+    private static func plural(_ count: Int, _ unit: String) -> String { count == 1 ? "1 \(unit)" : "\(count) \(unit)s" }
+}
+
 public enum GlucoseUnit: String, Codable, Sendable, CaseIterable {
     case mgPerDl
     case mmolPerL

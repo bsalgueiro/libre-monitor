@@ -589,8 +589,25 @@ public partial class MainWindow : Window
 
     private void Updates_Click(object sender, RoutedEventArgs e) => OpenReleasesPage();
 
-    private static string FormatAge(TimeSpan age) =>
-        age.TotalMinutes < 1 ? "just now" : $"{(int)age.TotalMinutes} min ago";
+    private static string FormatAge(TimeSpan age) => ReadingAge.Describe(age);
+
+    /// <summary>The problem shown on its own line above the age ("not updating"), or null when there is none.</summary>
+    private string? _problemLine;
+
+    private void ShowProblemLine(string? problem, Brush? brush = null)
+    {
+        _problemLine = problem;
+        if (brush is not null) ProblemText.Foreground = brush;
+        RenderProblemLine();
+    }
+
+    /// <summary>Side by side the problem is a line of its own; stacked it shares one line with the age, so it gets a dot.</summary>
+    private void RenderProblemLine()
+    {
+        var oneLine = InfoStack.Orientation == Orientation.Horizontal;
+        ProblemText.Text = _problemLine is null ? string.Empty : oneLine ? $"{_problemLine}  ·" : _problemLine;
+        ProblemText.Visibility = _problemLine is null ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private void RenderAge()
     {
@@ -606,6 +623,7 @@ public partial class MainWindow : Window
         var stale = age > StaleAfter;
 
         _tray.Update(current, _settings.Unit, stale, _problem, age is { } a0 ? FormatAge(a0) : string.Empty, simulated: _simulation is not null);
+        ShowProblemLine(null);
 
         if (current is not null)
         {
@@ -636,11 +654,18 @@ public partial class MainWindow : Window
 
         if (_problem is not null)
         {
-            // The value on screen is getting old while the service cannot be reached: say how old.
-            AgeText.Text = _problem == "reconnecting" && age is { TotalMinutes: >= 2 } old
-                ? $"not updating · {FormatAge(old)}"
-                : _problem;
-            AgeText.Foreground = Palette.Brush(_problemIsFatal ? Palette.Low : Palette.High);
+            // The value on screen is getting old while the service cannot be reached: say how old, on a line of its own.
+            var brush = Palette.Brush(_problemIsFatal ? Palette.Low : Palette.High);
+            if (_problem == "reconnecting" && age is { TotalMinutes: >= 2 } old)
+            {
+                ShowProblemLine("not updating", brush);
+                AgeText.Text = FormatAge(old);
+            }
+            else
+            {
+                AgeText.Text = _problem;
+            }
+            AgeText.Foreground = brush;
             return;
         }
 
@@ -765,6 +790,8 @@ public partial class MainWindow : Window
     private void ArrangeHeader(HeaderArrangement arrangement)
     {
         PlaceInsulinButton(arrangement == HeaderArrangement.Stacked);
+        // The compact view leaves the unit out: there it only takes room from the value.
+        UnitText.Visibility = _settings.ShowGraph ? Visibility.Visible : Visibility.Collapsed;
 
         if (arrangement == HeaderArrangement.Stacked)
         {
@@ -773,6 +800,7 @@ public partial class MainWindow : Window
             InfoBlock.HorizontalAlignment = HorizontalAlignment.Center;
             InfoStack.Orientation = Orientation.Horizontal;
             UnitText.HorizontalAlignment = HorizontalAlignment.Left;
+            ProblemText.HorizontalAlignment = HorizontalAlignment.Left;
             AgeText.HorizontalAlignment = HorizontalAlignment.Left;
         }
         else
@@ -781,9 +809,15 @@ public partial class MainWindow : Window
             ValueStack.HorizontalAlignment = HorizontalAlignment.Left;
             InfoBlock.HorizontalAlignment = HorizontalAlignment.Right;
             InfoStack.Orientation = Orientation.Vertical;
+            // With the graph the lines sit under the unit, aligned to the right. The compact view has no unit, so the
+            // lines that remain are centred in their block.
+            var lines = _settings.ShowGraph ? HorizontalAlignment.Right : HorizontalAlignment.Center;
             UnitText.HorizontalAlignment = HorizontalAlignment.Right;
-            AgeText.HorizontalAlignment = HorizontalAlignment.Right;
+            ProblemText.HorizontalAlignment = lines;
+            AgeText.HorizontalAlignment = lines;
         }
+
+        RenderProblemLine();
     }
 
     private void SetHeaderFonts(double valueScale, double infoScale)
@@ -791,6 +825,7 @@ public partial class MainWindow : Window
         ValueText.FontSize = 46 * valueScale;
         ArrowText.FontSize = 30 * valueScale;
         UnitText.FontSize = 11 * infoScale;
+        ProblemText.FontSize = 11 * infoScale;
         AgeText.FontSize = 11 * infoScale;
 
         // The gaps scale with the text as well. Fixed pixel gaps look right at the default size but make a large
@@ -799,6 +834,7 @@ public partial class MainWindow : Window
 
         var stacked = InfoStack.Orientation == Orientation.Horizontal;
         UnitText.Margin = stacked ? new Thickness(0, 0, 7 * infoScale, 0) : new Thickness(0);
+        ProblemText.Margin = stacked ? new Thickness(0, 0, 4 * infoScale, 0) : new Thickness(0);
         if (!_settings.ShowGraph)
         {
             // Space between the value and the line under it (the right-hand margin is only used with the graph).

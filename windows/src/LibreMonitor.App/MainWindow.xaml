@@ -116,7 +116,7 @@
                     <TextBlock x:Name="ArrowText" FontSize="30" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <!-- The unit and age, with the insulin syringe beside them, centred on the two lines. -->
+                <!-- The unit and age, with the insulin syringe beside them, centred on the lines. -->
                 <StackPanel x:Name="InfoBlock" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,18,0">
                     <!-- Insulin check: grey = not due yet, amber ! = due, green tick = administered. Hidden unless the reminder is on. -->
                     <Grid x:Name="InsulinButton" Width="28" Height="28" VerticalAlignment="Center"
@@ -141,6 +141,8 @@
                     </Grid>
                     <StackPanel x:Name="InfoStack" VerticalAlignment="Center">
                         <TextBlock x:Name="UnitText" Text="mg/dL" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right"/>
+                        <!-- A problem ("not updating") gets a line of its own above the age, so the age line stays short. -->
+                        <TextBlock x:Name="ProblemText" FontSize="11" HorizontalAlignment="Right" Visibility="Collapsed"/>
                         <TextBlock x:Name="AgeText" Text="connecting" FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right"/>
                     </StackPanel>
                 </StackPanel>

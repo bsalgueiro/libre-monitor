@@ -191,7 +191,7 @@ struct WidgetView: View {
     /// `valueScale` and `infoScale` size the text; `spacingScale` keeps the gaps in proportion.
     private func header(
         valueScale: CGFloat, infoScale: CGFloat, spacingScale: CGFloat, arrowGap: CGFloat = 0, insulinInHeader: Bool = false,
-        theme: WidgetTheme, tint: Color, status: (text: String, color: Color)) -> some View
+        theme: WidgetTheme, tint: Color, status: Status) -> some View
     {
         // No automatic spacing: every gap is stated, so a small card can spend its width on the value, not on gaps.
         HStack(alignment: .center, spacing: 0) {
@@ -221,17 +221,25 @@ struct WidgetView: View {
                     insulinButton(dose, theme: theme, scale: iconScale)
                 }
 
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(model.settings.unit.label)
-                        .font(.system(size: 11 * infoScale))
-                        .foregroundColor(theme.muted)
-                    Text(status.text)
-                        .font(.system(size: 11 * infoScale))
-                        .foregroundColor(status.color)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false) // never break a word; the value shrinks instead
+                // With the graph the lines sit under the unit, aligned to the right. The compact view leaves the unit
+                // out (there it only takes room from the value), so the lines that remain are centred in their block.
+                let lineAlignment: HorizontalAlignment = model.settings.showGraph ? .trailing : .center
+                VStack(alignment: lineAlignment, spacing: 0) {
+                    if model.settings.showGraph {
+                        Text(model.settings.unit.label)
+                            .font(.system(size: 11 * infoScale))
+                            .foregroundColor(theme.muted)
+                    }
+                    // A problem gets a line of its own above the age, rather than one long line that crowds the value.
+                    ForEach([status.problem, status.text].compactMap { $0 }, id: \.self) { line in
+                        Text(line)
+                            .font(.system(size: 11 * infoScale))
+                            .foregroundColor(status.color)
+                            .lineLimit(1)
+                            .fixedSize(horizontal: true, vertical: false) // never break a word; the value shrinks instead
+                    }
                 }
-                .frame(minWidth: Self.statusTextWidth(scale: infoScale), alignment: .trailing)
+                .frame(minWidth: Self.statusTextWidth(scale: infoScale), alignment: Alignment(horizontal: lineAlignment, vertical: .center))
                 .contentShape(Rectangle())
                 .onHover { overSensorText = $0 }
             }
@@ -247,7 +255,7 @@ struct WidgetView: View {
     }
 
     /// The normal layout: header on top, graph below. Text scales with the card.
-    private func graphLayout(_ size: CGSize, theme: WidgetTheme, tint: Color, status: (text: String, color: Color)) -> some View {
+    private func graphLayout(_ size: CGSize, theme: WidgetTheme, tint: Color, status: Status) -> some View {
         let scale = min(max(min(size.width / Self.defaultWidth, size.height / Self.defaultHeight), 0.75), 2.4)
         let small = min(max(scale, 1), 1.7)
 
@@ -268,7 +276,7 @@ struct WidgetView: View {
 
     /// The graph is hidden: the header alone fills the card. Both arrangements are tried and the one that lets the
     /// value grow larger is used, so a small card is not left mostly empty beside a small value.
-    private func compactLayout(_ size: CGSize, theme: WidgetTheme, tint: Color, status: (text: String, color: Color)) -> some View {
+    private func compactLayout(_ size: CGSize, theme: WidgetTheme, tint: Color, status: Status) -> some View {
         let plan = compactPlan(for: size)
 
         // Only view construction in here: a view builder does not allow declarations such as local functions.
@@ -301,7 +309,7 @@ struct WidgetView: View {
     }
 
     /// Value and arrow on top, unit and status on one line underneath, all scaled by `fit`.
-    private func stackedHeader(fit: CGFloat, theme: WidgetTheme, tint: Color, status: (text: String, color: Color)) -> some View {
+    private func stackedHeader(fit: CGFloat, theme: WidgetTheme, tint: Color, status: Status) -> some View {
         VStack(spacing: 5 * fit) {
             HStack(alignment: .center, spacing: 14 * fit) {
                 Text(valueText)
@@ -326,20 +334,12 @@ struct WidgetView: View {
         }
     }
 
-    /// "mg/dL  ·  just now" as one run of text. The separator is spaces and a dot inside the string, so the gaps are
-    /// part of the font and grow exactly with it, however large the widget is made.
-    private func infoLine(fit: CGFloat, theme: WidgetTheme, status: (text: String, color: Color)) -> some View {
-        var line = AttributedString(model.settings.unit.label)
-        line.foregroundColor = theme.muted
-
-        var separator = AttributedString("   ·   ")
-        separator.foregroundColor = theme.muted
-
-        var state = AttributedString(status.text)
-        state.foregroundColor = status.color
-
-        line.append(separator)
-        line.append(state)
+    /// The status under the value, such as "just now" or "not updating  ·  2 hours ago", as one run of text. Only the
+    /// compact view uses it, so it leaves out the unit. The separator is spaces and a dot inside the string, so the
+    /// gaps are part of the font and grow exactly with it, however large the widget is made.
+    private func infoLine(fit: CGFloat, theme: WidgetTheme, status: Status) -> some View {
+        var line = AttributedString(status.problem.map { "\($0)   ·   \(status.text)" } ?? status.text)
+        line.foregroundColor = status.color
 
         return Text(line)
             .font(.system(size: 11 * fit))
@@ -495,32 +495,46 @@ struct WidgetView: View {
         return model.isStale ? theme.muted : theme.color(forMgPerDl: current.mgPerDl)
     }
 
-    private func statusText(_ theme: WidgetTheme) -> (text: String, color: Color) {
+    /// What the widget says about the reading: an optional problem ("not updating") shown above the main text,
+    /// and the main text itself (usually the age), both in `color`.
+    struct Status {
+        var problem: String? = nil
+        var text: String
+        var color: Color
+
+        init(_ text: String, _ color: Color, problem: String? = nil) {
+            self.text = text
+            self.color = color
+            self.problem = problem
+        }
+    }
+
+    private func statusText(_ theme: WidgetTheme) -> Status {
         if model.isSimulated {
             // Make it impossible to mistake a fake value for a real one.
-            return ("SIMULATED", theme.high)
+            return Status("SIMULATED", theme.high)
         }
 
         if let until = model.refreshingUntil, until > model.now {
-            return ("updating…", theme.muted)
+            return Status("updating…", theme.muted)
         }
 
         if let problem = model.problem {
             switch problem {
-            case .signInNeeded: return ("sign-in needed", theme.low)
-            case .serviceChanged: return ("service changed", theme.low)
+            case .signInNeeded: return Status("sign-in needed", theme.low)
+            case .serviceChanged: return Status("service changed", theme.low)
             case .reconnecting:
                 // The value on screen is getting old while we cannot reach the service: say how old.
-                if let age = model.age, age >= 120 { return ("not updating · \(formatAge(age))", theme.high) }
-                return ("reconnecting", theme.high)
+                if let age = model.age, age >= 120 { return Status(formatAge(age), theme.high, problem: "not updating") }
+                return Status("reconnecting", theme.high)
             }
         }
 
         if let age = model.age {
-            return (formatAge(age), model.isStale ? theme.high : theme.muted)
+            return Status(formatAge(age), model.isStale ? theme.high : theme.muted)
         }
 
-        return (model.realUpdate == nil ? "connecting" : "no reading", theme.muted)
+        return Status(model.realUpdate == nil ? "connecting" : "no reading", theme.muted)
     }
 }
 
