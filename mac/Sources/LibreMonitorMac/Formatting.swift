@@ -30,7 +30,5 @@ func sensorDetail(_ sensor: SensorInfo, now: Date, durationDays: Int) -> String 
     return "Sensor started \(formatDateTime(sensor.activatedAt)).\n\(line)"
 }
 
-/// "just now" / "x min ago", as on the Windows widget.
-func formatAge(_ age: TimeInterval) -> String {
-    age < 60 ? "just now" : "\(Int(age / 60)) min ago"
-}
+/// "just now", "12 min ago", "3 hours ago" or "2 days ago", as on the Windows widget.
+func formatAge(_ age: TimeInterval) -> String { ReadingAge.describe(age) }
