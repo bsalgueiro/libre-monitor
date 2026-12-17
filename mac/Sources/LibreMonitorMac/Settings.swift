@@ -43,7 +43,9 @@ struct WidgetSettings: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         unit = try c.decodeIfPresent(GlucoseUnit.self, forKey: .unit) ?? unit
         hours = try c.decodeIfPresent(Int.self, forKey: .hours) ?? hours
-        theme = try c.decodeIfPresent(ThemeChoice.self, forKey: .theme) ?? theme
+        // Lenient: a theme this version does not know (saved by a newer one) falls back to the default instead of
+        // failing the whole decode, which would reset every preference.
+        theme = (try? c.decodeIfPresent(ThemeChoice.self, forKey: .theme)) ?? theme
         showStatusIcon = try c.decodeIfPresent(Bool.self, forKey: .showStatusIcon) ?? showStatusIcon
         showGraph = try c.decodeIfPresent(Bool.self, forKey: .showGraph) ?? showGraph
         alwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? alwaysOnTop
