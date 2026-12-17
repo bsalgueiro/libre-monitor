@@ -55,7 +55,21 @@ struct WidgetTheme {
         ring: Color(hex: 0xFAFBFD, opacity: 0.92), pill: Color(hex: 0xFFFFFF, opacity: 0.96),
         inRange: Color(hex: 0x1F9D5B), high: Color(hex: 0xC77700), low: Color(hex: 0xD63A3A))
 
+    /// The look of the system's desktop widgets: white text and grey labels on a near-black card.
+    static let widget = WidgetTheme(
+        text: Color(hex: 0xF5F5F7), muted: Color(hex: 0x98989F), ink: .white, fillOpacity: 0.16,
+        ring: Color(hex: 0x0B0B0F), pill: Color(hex: 0x1C1C1F, opacity: 0.97),
+        inRange: Color(hex: 0x5CD68A), high: Color(hex: 0xFFB84D), low: Color(hex: 0xFF6B6B))
+
+    /// Card and outline of the widget look.
+    static let widgetCard = Color(hex: 0x05060A, opacity: 0.94)
+    static let widgetOutline = Color.white.opacity(0.24)
+
     static func forScheme(_ scheme: ColorScheme) -> WidgetTheme { scheme == .dark ? dark : light }
+
+    static func forChoice(_ choice: ThemeChoice, scheme: ColorScheme) -> WidgetTheme {
+        choice == .widget ? widget : forScheme(scheme)
+    }
 
     func color(forMgPerDl mgPerDl: Double) -> Color {
         if mgPerDl < Thresholds.lowMgPerDl { return low }

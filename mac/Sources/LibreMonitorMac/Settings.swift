@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import LibreMonitorKit
 
 // Port of windows/src/LibreMonitor.App/WidgetSettings.cs. Nothing here is sensitive, and no glucose data is stored:
@@ -11,6 +12,11 @@ enum ThemeChoice: String, Codable, CaseIterable {
     case dark
     /// The dark look with no card: only the value and graph show over the desktop.
     case transparent
+    /// Matches the system's own desktop widgets: a near-black card with a thin light outline and rounder corners.
+    case widget
+
+    /// Corner radius of the card (and of the alert border drawn around it).
+    var cornerRadius: CGFloat { self == .widget ? 22 : 16 }
 }
 
 struct WidgetSettings: Codable, Equatable {

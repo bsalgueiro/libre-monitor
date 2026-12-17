@@ -242,10 +242,11 @@ final class WidgetPanel: NSPanel {
         return container
     }
 
-    /// Shows or hides the blurred card behind the content. Hidden, the window has no shadow either: it would outline the text.
-    func setCardVisible(_ visible: Bool) {
+    /// Shows or hides the blurred card behind the content, and the window shadow. With no card at all the shadow is
+    /// turned off too: it would outline the text.
+    func setCardVisible(_ visible: Bool, shadow: Bool) {
         contentView?.subviews.compactMap { $0 as? NSVisualEffectView }.forEach { $0.isHidden = !visible }
-        hasShadow = visible
+        hasShadow = shadow
         invalidateShadow()
     }
 }
