@@ -68,7 +68,8 @@ struct WidgetView: View {
     private static let graphDotOverhang: CGFloat = 5
 
     var body: some View {
-        let theme = WidgetTheme.forScheme(colorScheme)
+        let theme = WidgetTheme.forChoice(model.settings.theme, scheme: colorScheme)
+        let radius = model.settings.theme.cornerRadius
 
         GeometryReader { geometry in
             let tint = valueTint(theme)
@@ -83,6 +84,16 @@ struct WidgetView: View {
         // Fully transparent pixels let clicks through to the desktop, which would make a card-less widget impossible
         // to drag or right-click. A fill that is invisible to the eye keeps the whole area catching the mouse.
         .background(Color.black.opacity(model.settings.theme == .transparent ? 0.01 : 0))
+        .background {
+            // The widget look draws its own card instead of the blur: solid enough to match the system widgets.
+            if model.settings.theme == .widget {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(WidgetTheme.widgetCard)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: radius, style: .continuous)
+                            .strokeBorder(WidgetTheme.widgetOutline, lineWidth: 1))
+            }
+        }
         // Without a content shape only drawn pixels (the graph) are clickable, so the menu opened nowhere else.
         .contentShape(Rectangle())
         // With no card behind them, a soft shadow keeps the text readable on any desktop.
@@ -91,7 +102,7 @@ struct WidgetView: View {
         .overlay {
             // A coloured border while the reading is inside an alert zone, whether or not notifications are snoozed.
             if let zone = model.alertZone {
-                RoundedRectangle(cornerRadius: 16)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(zone == .low ? theme.low : theme.high, lineWidth: 2)
                     .allowsHitTesting(false)
             }
@@ -396,6 +407,7 @@ struct WidgetView: View {
                 Text("Light").tag(ThemeChoice.light)
                 Text("Dark").tag(ThemeChoice.dark)
                 Text("Transparent").tag(ThemeChoice.transparent)
+                Text("macOS widget").tag(ThemeChoice.widget)
             }
             .pickerStyle(.inline)
             .labelsHidden()

@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import LibreMonitorKit
 
 // Port of windows/src/LibreMonitor.App/WidgetSettings.cs. Nothing here is sensitive, and no glucose data is stored:
@@ -11,6 +12,11 @@ enum ThemeChoice: String, Codable, CaseIterable {
     case dark
     /// The dark look with no card: only the value and graph show over the desktop.
     case transparent
+    /// Matches the system's own desktop widgets: a near-black card with a thin light outline and rounder corners.
+    case widget
+
+    /// Corner radius of the card (and of the alert border drawn around it).
+    var cornerRadius: CGFloat { self == .widget ? 22 : 16 }
 }
 
 struct WidgetSettings: Codable, Equatable {
@@ -37,7 +43,9 @@ struct WidgetSettings: Codable, Equatable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         unit = try c.decodeIfPresent(GlucoseUnit.self, forKey: .unit) ?? unit
         hours = try c.decodeIfPresent(Int.self, forKey: .hours) ?? hours
-        theme = try c.decodeIfPresent(ThemeChoice.self, forKey: .theme) ?? theme
+        // Lenient: a theme this version does not know (saved by a newer one) falls back to the default instead of
+        // failing the whole decode, which would reset every preference.
+        theme = (try? c.decodeIfPresent(ThemeChoice.self, forKey: .theme)) ?? theme
         showStatusIcon = try c.decodeIfPresent(Bool.self, forKey: .showStatusIcon) ?? showStatusIcon
         showGraph = try c.decodeIfPresent(Bool.self, forKey: .showGraph) ?? showGraph
         alwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? alwaysOnTop

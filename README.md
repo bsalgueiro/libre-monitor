@@ -54,7 +54,8 @@ Everything you need to install and use the widget. No programming knowledge requ
 - Hover the graph for the value and time of any reading.
 - The graph can be hidden. The value, arrow and last-update time then scale up to fill the widget, whatever size you
   make it. Each mode remembers its own size, so turning the graph back on restores the earlier layout.
-- 3, 6 or 12 hour range, mg/dL or mmol/L, and a light, dark, transparent (no card, just the value and graph) or follow-the-system theme.
+- 3, 6 or 12 hour range, mg/dL or mmol/L, and a light, dark, transparent (no card, just the value and graph) or follow-the-system theme. On a Mac there is also a
+  "macOS widget" look that matches the system's own desktop widgets: a near-black card with a thin outline.
 - The transparent look draws only the value and graph over your wallpaper, with no card behind them:
 
   <img src="docs/images/widget-transparent.jpg" alt="The transparent look: the value and graph drawn over a wallpaper, with no card behind them" width="300">
@@ -186,7 +187,8 @@ flag the single-file build.
 Position, size and preferences are remembered.
 
 **On a Mac** the menu is the same, with these differences: the ✕ is at the top-left of the widget (shown when you hover it)
-and hides it to the menu bar, the menu bar item replaces the tray icon, and notifications appear in Notification Centre.
+and hides it to the menu bar, the menu bar item replaces the tray icon, notifications appear in Notification Centre, and
+Menu > Appearance has one more choice, **macOS widget**, to match the look of the system's desktop widgets.
 
 ## Alerts
 

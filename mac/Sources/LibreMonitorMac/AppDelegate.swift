@@ -242,9 +242,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch settings.theme {
         case .system: panel.appearance = nil
         case .light: panel.appearance = NSAppearance(named: .aqua)
-        case .dark, .transparent: panel.appearance = NSAppearance(named: .darkAqua)
+        case .dark, .transparent, .widget: panel.appearance = NSAppearance(named: .darkAqua)
         }
-        panel.setCardVisible(settings.theme != .transparent)
+        // The widget look draws its own solid card, so the blur is hidden; it keeps a shadow like the system widgets.
+        panel.setCardVisible(settings.theme != .transparent && settings.theme != .widget,
+                             shadow: settings.theme != .transparent)
     }
 
     private func showAbout() {
